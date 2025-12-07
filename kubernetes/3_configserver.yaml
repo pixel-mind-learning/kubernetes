@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: configserver-deployment
+  labels:
+    app: configserver
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: configserver
+  template:
+    metadata:
+      labels:
+        app: configserver
+    spec:
+      containers:                           # Here only define a single container, pod is going to have a single container
+      - name: configserver                  # If need a helper container, repeat instructions of list elements
+        image: eazybytes/configserver:s12
+        ports:
+        - containerPort: 8071
+---   ## Please read this single yaml file as two seperate yamls without seperate files
+apiVersion: v1              # Exposing that container to the outside world or restricting only for the internal communication
+kind: Service
+metadata:
+  name: configserver
+spec:
+  selector:
+    app: configserver
+  type: LoadBalancer    # Indication to K8S cluster, need to expose microservice to outside world(out-side of the cluster)
+  ports:
+    - protocol: TCP     # Communicate over web
+      port: 8071
+      targetPort: 8071  # container and target ports should same
